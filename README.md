@@ -1,27 +1,40 @@
 # Static Casino Games — deployment copy
 
-Production-ready, lightweight, single-page static casino site. Play-money only:
-no real money, no deposits, no withdrawals, no accounts, no backend, no build step.
+Production-ready, lightweight, single-page static casino + puzzle site.
+Play-money only: no real money, no deposits, no withdrawals, no accounts,
+no backend, no build step.
 
-- **File:** `index.html` — one self-contained file, 64 KB, vanilla HTML/CSS/JS only,
-  zero external resources (no CDN, no external images; graphics are inline SVG/CSS).
-- **Games:** Slots, Blackjack (Hit / Stand / Double, dealer stands on 17, blackjack pays 3:2),
-  European Roulette (single zero, red/black, odd/even, high/low 1:1, single number 35:1).
-- **Chips:** 1,000 virtual chips on first visit, stored in `localStorage`, shared across
-  all three games, with a two-step-confirm reset button. 18+ notice and responsible-gaming
-  section included.
+- **File:** `index.html` — one self-contained file, 371,054 bytes, vanilla
+  HTML/CSS/JS only, zero external resources (no CDN, no external images;
+  graphics are inline SVG/CSS).
+- **Live site:** https://static-casino-games.pages.dev/ (Cloudflare Pages,
+  primary; canonical URL). Mirror: https://vip-4.github.io/static-casino-games/
+- **Source mirrors:** https://gitee.com/vip882/static-casino-games and
+  https://atomgit.com/zzw1208/static-casino-games
 
-## Before deploying — one required edit
+## Games (20 total)
 
-Replace the placeholder domain in `index.html` with your real domain in these places:
+**Casino — 12 games, shared 1,000-chip balance** (`localStorage`, reset button
+included). Slots, Blackjack (dealer stands on 17, blackjack pays 3:2),
+European Roulette (single zero), Baccarat (Punto Banco), Craps (Pass Line +
+Field), Video Poker (9/6 Jacks or Better), Bingo (75-ball), Sic Bo, Keno,
+Mines, Plinko, Texas Hold'em vs 3 bots (no-limit, blinds 5/10, no rake).
+18+ notice and responsible-gaming section included.
 
-- `<link rel="canonical" href="https://static-casino-games.example.com/">`
-- `og:url` in the Open Graph tags
-- the `url` fields inside the JSON-LD (`WebSite`, `WebPage`, `VideoGame`)
+**Puzzle Zone — 8 games, no chips, balance untouched:** Minesweeper
+(Beginner / Intermediate / Expert), 2048, Sudoku (4 difficulties, unique
+solution), Solitaire (Klondike, Draw 1/3), Sokoban (10 levels), Snake,
+Chess vs computer (easy / medium), Crossword.
 
-Search the file for `static-casino-games.example.com` and replace every occurrence.
-Optionally add an absolute `og:image` URL — none is bundled, by design, so the page
-has zero external assets.
+## SEO / GEO
+
+Semantic HTML, unique h1, complete meta (title, description, keywords,
+Open Graph, Twitter Card), canonical
+`https://static-casino-games.pages.dev/`, robots, JSON-LD (WebSite +
+20 × VideoGame + FAQPage), visible rules / payout tables / odds comparison /
+FAQ for crawler indexing and AI-summary citation. `og:image` is absent by
+design (zero external assets) — add one on a real domain if social previews
+matter.
 
 ## Deploy in 3 steps
 
@@ -43,18 +56,17 @@ has zero external assets.
 
 ## Verification performed (2026-12-08)
 
-Automated audit of the built page passed: zero console errors, zero broken resources,
-zero horizontal overflow on mobile, no unreachable controls, no security findings.
-Probe-driven play: Slots spin settled a balance change 1,000 → 1,025 (pair pays 50, bet 25);
-Blackjack dealt correctly (player 13, Hit/Stand/Double enabled, Deal/bet disabled during a hand)
-and settled on Stand; Roulette settled “31 black, red bet lost 25, balance 975”, consistent
-with the previous rounds; reset (double-confirm) restored 1,000 chips. Desktop and mobile
-layouts were visually checked.
+Local Playwright probes, desktop 1280×800 and mobile 390×844, zero console
+errors and zero horizontal overflow throughout: 26/26 for the 7-game build,
+34/34 for the 11-game build (plus statistical probes for Sic Bo, Mines, Keno,
+Plinko), Hold'em evaluator 28/28 unit tests + 100-hand pot-conservation probe,
+90/90 for the Puzzle Zone (Minesweeper / 2048 / Sudoku), 68/68 for the five
+later puzzle games (Solitaire / Sokoban / Snake / Chess / Crossword). Puzzle
+play leaves the 1,000-chip balance unchanged.
 
-Meta check on this file (grep, 2026-12-08): title, description, keywords, Open Graph
-(type/site_name/title/description/url/locale), Twitter Card, canonical, robots, viewport,
-theme-color all present; JSON-LD contains WebSite + 3 × VideoGame + FAQPage. `og:image` is
-absent by design (zero external assets) — add one on a real domain if social previews matter.
+The 20-game build was deployed 2026-12-07 and verified live on all four
+platforms with matching file content (371,054 bytes): Cloudflare Pages and
+GitHub Pages serve the 20-game title, and the Gitee / AtomGit copies match.
 
 ## Sources / attribution
 
@@ -66,7 +78,11 @@ Original implementation, inspired by (not copied from):
   snippets, so no code from it was reused).
 - LucasHazardous/OpenSourceCasino (GPL-3.0) — browser casino, fake points, Slots /
   Roulette / Blackjack, balance in localStorage (https://github.com/LucasHazardous/OpenSourceCasino).
-- OpenVibe Casino (AGPL-3.0) — five engines, 18+ gate, play chips worth nothing, but
-  requires Node/Postgres, so not suitable for a purely static deploy.
+- SpecSierra/neon-casino (GPL-3.0) — Sailfish OS app, not a website; used as a
+  math reference only for some paytables (Keno, Mines, Plinko, Sic Bo), no code copied.
+- pokerth/pokerth (AGPL-3.0) — Texas Hold'em engine/bot logic used as reference
+  only for the Hold'em game, no code copied.
+- wangzifan396-wzf/mini-browser-games (MIT) — single-file HTML5 game collection,
+  idea source for the later puzzle games, no code copied.
 
 No API keys were used. No key is stored in any file here.
